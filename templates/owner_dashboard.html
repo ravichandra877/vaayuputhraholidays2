@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard | {{ owner.brand }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+<nav class="navbar">
+  <a href="{{ url_for('index') }}" class="brand">
+    <span class="brand-badge">VH</span>
+    <h1>{{ owner.brand }} — Owner Portal</h1>
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('index') }}" class="btn btn-outline">View Live Website</a>
+    <a href="{{ url_for('owner_logout') }}" class="btn btn-danger">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<section>
+  <h2 style="margin-bottom:1rem;color:var(--navy);">Update Owner Profile Photo (Shown on Front Page)</h2>
+  <form class="form-card" style="max-width:100%;margin-bottom:2.5rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;" method="POST" action="{{ url_for('update_profile_photo') }}" enctype="multipart/form-data">
+    <img src="{{ url_for('static', filename=owner.profile_image) }}" alt="{{ owner.name }}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;object-position:top center;border:4px solid var(--saffron);" />
+    <div style="flex:1;min-width:240px;">
+      <div class="form-group" style="margin-bottom:0.75rem;">
+        <label>Choose New Owner Profile Photo (JPG / PNG / WEBP)</label>
+        <input type="file" name="profile_photo" accept="image/*" required />
+      </div>
+      <button type="submit" class="btn btn-saffron">Upload & Show on Front Page</button>
+    </div>
+  </form>
+
+  <h2 style="margin-bottom:1rem;color:var(--navy);">Add New Place (with Automatic Image Upload)</h2>
+  <form class="form-card" style="max-width:100%;margin-bottom:2.5rem;" method="POST" action="{{ url_for('add_place') }}" enctype="multipart/form-data">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Place Name *</label>
+        <input type="text" name="name" required placeholder="e.g., Hampi Heritage Tour" />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select name="category">
+          <option>Local Tour</option>
+          <option>Airport Transfer</option>
+          <option>Hill Station</option>
+          <option>Multi-Day Tour</option>
+          <option>Temple / Heritage</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Duration</label>
+        <input type="text" name="duration" placeholder="e.g., 2 Days / 1 Night" />
+      </div>
+      <div class="form-group full">
+        <label>Highlights</label>
+        <input type="text" name="highlights" placeholder="e.g., Virupaksha Temple • Stone Chariot • Sunset Point" />
+      </div>
+      <div class="form-group full">
+        <label>Description</label>
+        <textarea name="description" rows="2" placeholder="Describe the trip..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Upload Place Image (JPG/PNG/WEBP)</label>
+        <input type="file" name="image_file" accept="image/*" />
+      </div>
+      <div class="form-group">
+        <label>OR Paste Image URL (Optional)</label>
+        <input type="url" name="image_url" placeholder="https://..." />
+      </div>
+    </div>
+    <button type="submit" class="btn btn-saffron">+ Add Place to Website</button>
+  </form>
+
+  <h2 style="margin-bottom:1rem;color:var(--navy);">Manage Destinations ({{ places|length }})</h2>
+  <div class="table-wrap" style="margin-bottom:2.5rem;">
+    <table>
+      <thead>
+        <tr><th>Image</th><th>Name</th><th>Category</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for p in places %}
+          <tr>
+            <td>
+              {% if p.is_uploaded %}
+                <img src="{{ url_for('static', filename=p.image_url) }}" style="width:70px;height:48px;object-fit:cover;border-radius:6px;" />
+              {% else %}
+                <img src="{{ p.image_url }}" style="width:70px;height:48px;object-fit:cover;border-radius:6px;" />
+              {% endif %}
+            </td>
+            <td><strong>{{ p.name }}</strong></td>
+            <td>{{ p.category }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('delete_place', place_id=p.id) }}" onsubmit="return confirm('Delete {{ p.name }}?');">
+                <button type="submit" class="btn btn-danger" style="padding:0.35rem 0.7rem;font-size:0.82rem;">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 style="margin-bottom:1rem;color:var(--navy);">Traveler Booking Inquiries ({{ inquiries|length }})</h2>
+  <div class="table-wrap" style="margin-bottom:2.5rem;">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Phone</th><th>Destination</th><th>Date</th><th>Vehicle</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        {% for inq in inquiries %}
+          <tr>
+            <td>{{ inq.traveler_name }}</td>
+            <td><a href="tel:{{ inq.phone }}">{{ inq.phone }}</a></td>
+            <td>{{ inq.destination }}</td>
+            <td>{{ inq.travel_date or '-' }}</td>
+            <td>{{ inq.vehicle_type }}</td>
+            <td>{{ inq.message or '-' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" style="text-align:center;color:#64748b;">No inquiries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 style="margin-bottom:1rem;color:var(--navy);">Change Owner Username & Password</h2>
+  <form class="form-card" style="max-width:520px;margin:0;" method="POST" action="{{ url_for('update_credentials') }}">
+    <div class="form-group">
+      <label>New Username</label>
+      <input type="text" name="new_username" required placeholder="e.g., ajay" />
+    </div>
+    <div class="form-group">
+      <label>New Password</label>
+      <input type="password" name="new_password" required placeholder="Enter new strong password" />
+    </div>
+    <button type="submit" class="btn btn-call">Save Credentials</button>
+  </form>
+</section>
+</body>
+</html>

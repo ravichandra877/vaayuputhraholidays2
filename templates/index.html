@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ owner.brand }} | Comfort & Affordable Travel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{{ url_for('index') }}" class="brand">
+    <span class="brand-badge">VH</span>
+    <h1>{{ owner.brand }}</h1>
+  </a>
+  <div class="nav-links">
+    <a href="#places">Destinations</a>
+    <a href="#vehicles">Cars & Fleet</a>
+    <a href="#owner">Owner</a>
+    <a href="#booking">Book Trip</a>
+    <a href="{{ url_for('owner_login') }}" class="btn btn-saffron">Owner Login</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<header class="hero">
+  <div class="hero-grid">
+    <div>
+      <span class="hero-tag">ಶ್ರೀ ಆಂಜನೇಯ ಸ್ವಾಮಿ ಕೃಪೆ • Safe & Comfortable Rides</span>
+      <h2>Explore Mysore & South India with {{ owner.brand }}</h2>
+      <p>
+        Comfortable, affordable cabs with experienced and polite drivers.
+        Available for Mysore local sightseeing, Bangalore Airport drop & pickup,
+        Madikeri, Ooty, Chikkamagaluru, Kerala, Munnar, Wayanad and more!
+      </p>
+      <div class="hero-actions">
+        <a href="https://wa.me/{{ owner.phone_raw }}?text=Hello%20Ajay%2C%20I%20would%20like%20to%20inquire%20about%20a%20cab%20booking." target="_blank" class="btn btn-wa">WhatsApp Now</a>
+        <a href="tel:+{{ owner.phone_raw }}" class="btn btn-call">Call {{ owner.phone_display }}</a>
+        <a href="#places" class="btn btn-outline">Traveler Portal (No Login Needed)</a>
+      </div>
+    </div>
+    <div class="banner-card">
+      <img src="{{ url_for('static', filename=owner.banner_image) }}" alt="{{ owner.brand }} Official Card" />
+    </div>
+  </div>
+</header>
+
+<section id="places">
+  <div class="section-title">
+    <h2>Popular Travelling Options</h2>
+    <p>No login required for travelers — browse places and contact us on Call or WhatsApp for best rates.</p>
+  </div>
+
+  <div class="filter-bar">
+    <a href="{{ url_for('index') }}#places" class="filter-pill {% if selected_category == 'All' %}active{% endif %}">All Places</a>
+    {% for cat in categories %}
+      <a href="{{ url_for('index', category=cat) }}#places" class="filter-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="grid">
+    {% for place in places %}
+      <div class="card">
+        {% if place.is_uploaded %}
+          <img src="{{ url_for('static', filename=place.image_url) }}" alt="{{ place.name }}" />
+        {% else %}
+          <img src="{{ place.image_url }}" alt="{{ place.name }}" />
+        {% endif %}
+        <div class="card-body">
+          <div class="badge-row">
+            <span class="cat-badge">{{ place.category }}</span>
+          </div>
+          <h3>{{ place.name }}</h3>
+          <p>{{ place.description }}</p>
+          <div class="highlights">⏱ {{ place.duration or 'Flexible' }} • {{ place.highlights }}</div>
+          <div class="card-actions">
+            <a href="https://wa.me/{{ owner.phone_raw }}?text=Hi%20Ajay%2C%20I%20want%20to%20book%20a%20trip%20to%20{{ place.name | urlencode }}." target="_blank" class="btn btn-wa">WhatsApp</a>
+            <a href="tel:+{{ owner.phone_raw }}" class="btn btn-call">Call</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="vehicles" style="padding-top:1rem;">
+  <div class="section-title">
+    <h2>Our Comfortable Vehicles</h2>
+    <p>Clean, well-maintained AC vehicles driven by trusted professionals.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-body">
+        <span class="cat-badge" style="width:fit-content;margin-bottom:0.6rem;">Sedan (4+1 Seater)</span>
+        <h3>Toyota Etios / Swift Dzire</h3>
+        <p>Ideal for couples, families, Mysore local sightseeing, and Bangalore Airport transfers at budget-friendly rates.</p>
+        <div class="highlights">AC • Spacious Boot • Experienced Driver</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <span class="cat-badge" style="width:fit-content;margin-bottom:0.6rem;">SUV (6+1 / 7+1 Seater)</span>
+        <h3>Toyota Innova / Innova Crysta</h3>
+        <p>Perfect for hill stations like Madikeri, Ooty, Chikkamagaluru, Munnar, Wayanad & multi-day Kerala tours.</p>
+        <div class="highlights">Extra Legroom • Smooth Hill Drive • AC</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <span class="cat-badge" style="width:fit-content;margin-bottom:0.6rem;">Group Travel</span>
+        <h3>Tempo Traveller (On Request)</h3>
+        <p>Travelling with a larger family or group of friends? Contact Ajay for custom Tempo Traveller packages.</p>
+        <div class="highlights">12–17 Seater • Pushback Seats • Music System</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="owner">
+  <div class="owner-box">
+    <img src="{{ url_for('static', filename=owner.profile_image) }}" alt="{{ owner.name }}" />
+    <div>
+      <span class="hero-tag">Owner & Travel Partner</span>
+      <h2 style="font-size:2rem;margin-bottom:0.4rem;">{{ owner.name }} — {{ owner.brand }}</h2>
+      <p style="color:#e2e8f0;">
+        Dedicated to providing safe, comfortable, and affordable travel experiences across Mysore,
+        Karnataka, Tamil Nadu, and Kerala with reliable drivers and transparent service.
+      </p>
+      <div class="owner-meta">
+        <span>📞 <strong>{{ owner.phone_display }}</strong></span>
+        <span>✉️ <strong>{{ owner.email }}</strong></span>
+      </div>
+      <div class="hero-actions">
+        <a href="https://wa.me/{{ owner.phone_raw }}" target="_blank" class="btn btn-wa">Chat on WhatsApp</a>
+        <a href="tel:+{{ owner.phone_raw }}" class="btn btn-call">Call Ajay</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="booking">
+  <div class="section-title">
+    <h2>Quick Booking Inquiry</h2>
+    <p>Send your trip details — your booking opens directly in WhatsApp for instant confirmation.</p>
+  </div>
+  <form class="form-card" method="POST" action="{{ url_for('inquire') }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Your Name *</label>
+        <input type="text" name="traveler_name" required placeholder="Enter your name" />
+      </div>
+      <div class="form-group">
+        <label>Mobile Number *</label>
+        <input type="tel" name="phone" required placeholder="+91 9XXXXXXXXX" />
+      </div>
+      <div class="form-group">
+        <label>Destination *</label>
+        <select name="destination" required>
+          {% for place in places %}
+            <option value="{{ place.name }}">{{ place.name }}</option>
+          {% endfor %}
+          <option value="Custom Trip">Custom Trip / Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Travel Date</label>
+        <input type="date" name="travel_date" />
+      </div>
+      <div class="form-group full">
+        <label>Preferred Vehicle</label>
+        <select name="vehicle_type">
+          <option>Sedan (Toyota Etios / Dzire)</option>
+          <option>SUV (Toyota Innova / Crysta)</option>
+          <option>Tempo Traveller (Group)</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Pickup Location / Special Notes</label>
+        <textarea name="message" rows="3" placeholder="e.g., Mysore Railway Station pickup, 2 adults 2 kids..."></textarea>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-wa" style="width:100%;font-size:1rem;">Send Inquiry & Open WhatsApp</button>
+  </form>
+</section>
+
+<div class="floating-actions">
+  <a href="https://wa.me/{{ owner.phone_raw }}" target="_blank" class="float-btn float-wa" title="WhatsApp Ajay">💬</a>
+  <a href="tel:+{{ owner.phone_raw }}" class="float-btn float-call" title="Call Ajay">📞</a>
+</div>
+
+<footer>
+  <p><strong>{{ owner.brand }}</strong> ({{ owner.kannada_brand }}) • Owner: {{ owner.name }}</p>
+  <p style="margin-top:0.35rem;font-size:0.9rem;">📞 {{ owner.phone_display }} | ✉️ {{ owner.email }}</p>
+</footer>
+
+</body>
+</html>
